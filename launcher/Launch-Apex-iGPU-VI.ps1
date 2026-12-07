@@ -15,7 +15,7 @@ param(
     [string]$Output = '1280x720',
     [string]$RenderScale = '0.50',
     [int]$TexMax = 512,
-    [int]$VramBudgetMb = 1850,
+    [int]$VramBudgetMb = 4608,
     [string]$Sharpen = '0.80',
     [switch]$Mute,
     [switch]$WithMenu,
@@ -136,47 +136,40 @@ $settings = @{
     COPY_DEST_FIX            = '1'
     CARD_STEPS_SRV           = '1'
     MESH_BATCH_SYNC          = '1'
-    LATE_WAIT_LISTS          = '512'
-    # 29 mejoras verificadas hoy en el binario v0.2.9.1 (0 perdida visual, 0 transparencia)
+    LATE_WAIT_LISTS          = '192'
+    # Mejoras limpias verificadas en v0.2.9.1 (sin inflar preparing/copying back ni transparencia)
     JOIN_BARRIERS            = '1'
     RECOMP                   = '1'
     EXACT_FENCE_WAIT         = '1'
     FRAME_VIEW_CACHE         = '1'
     TABLE_CONTENT_DEDUP      = '1'
-    GUARD_LATER              = '1'
-    LAND_COALESCE            = '1'
-    SYNC_FINE                = '1'
     HEAP_PASS_LITE           = '1'
-    HEAP_PASS_ASIDE          = '1'
     BIND_CACHE               = '1'
     TEXBACK_PARALLEL         = '1'
-    FILL_AHEAD               = '1'
     CLAMP_POOL               = '1'
-    ASK_NORESET              = '1'
-    ASK_SPREAD               = '1'
     HELPER_PRIORITY          = '1'
-    # Presupuesto estricto 2 GB VRAM UMA (evita deteccion falsa de 8 GB y OOM/crash en iGPU)
+    # Presupuesto realista APU/UMA (evita texturas negras: targets 1GB + buffers 256MB + texturas 512px)
     RESIDENCY                = '1'
     RESIDENCY_LIMITED        = '1'
     LEVELS_ON_DEMAND         = '0'
     EARLY_PIPELINES          = '0'
     VRAM_BUDGET_MB           = "$VramBudgetMb"
     VRAM_MARGIN_MB           = '192'
-    CARD_ROOM_FOR_TARGETS_MB = '256'
+    CARD_ROOM_FOR_TARGETS_MB = '512'
     CARD_ROOM_FOR_BUFFERS    = '0'
     CARD_BUFFERS_MIN_MB      = '1'
     TEXTURE_MAX              = "$TexMax"
     TEXTURE_POOL             = '1'
-    POOL_BLOCK_MB            = '8'
-    POOL_SPARE_BLOCKS        = '1'
-    POOL_STAGING_BLOCKS      = '1'
-    RIPE_BLOCKS              = '1'
-    TEXTURE_KEEP             = '1'
+    POOL_BLOCK_MB            = '16'
+    POOL_SPARE_BLOCKS        = '2'
+    POOL_STAGING_BLOCKS      = '2'
+    RIPE_BLOCKS              = '2'
+    TEXTURE_KEEP             = '2'
     POOL_FULLEST             = '1'
     TEXTURE_COMPACT          = '1'
-    TEXTURE_IDLE_FLOOR_MS    = '10000'
+    TEXTURE_IDLE_FLOOR_MS    = '15000'
     TEXTURE_OVERFLOW_L0      = '1'
-    L0_MAX_MB                = '2048'
+    L0_MAX_MB                = '2560'
     STAGING_LIMITS           = '1'
     STAGING_RAM_RESERVE_MB   = '1024'
     WINDOW_REUSE             = '1'
@@ -184,7 +177,7 @@ $settings = @{
     BAKE_TEXTURES_MS         = '8000'
     TEXTURE_NO_WAIT          = '1'
     ALLOCATOR_POOL           = '1'
-    # Submission turbo ligero en VRAM (Mesh Slot 16 MB x 8 = 128 MB)
+    # Submission turbo equilibrado (sin estrangular Mesh Slots)
     RELAY                    = '2'
     CARD_STEPS               = '2'
     FILL_TITLE               = '1'
@@ -196,22 +189,22 @@ $settings = @{
     PLACED_ORDER             = '1'
     INDIRECT_BATCH           = '2'
     MESH_BATCH               = '8'
-    MESH_SLOT_MB             = '16'
+    MESH_SLOT_MB             = '32'
     JOIN_PARTS               = '16'
     CARD_AWAKE               = '0'
-    # Optimizacion 8 nucleos / 16 hilos (Ryzen 7 5700G Zen 3) + DirectStorage
+    # Hilos equilibrados (cero sobre-suscripcion en L3 de 16 MB)
     MAP_THREADS              = '1'
     TITLE_HIGHEST            = '-1'
     THIN                     = '1'
-    THIN_THREADS             = '6'
-    RECORD_THREADS           = '4'
-    UNDER_THREADS            = '2'
-    VIEW_THREADS             = '2'
-    WIDE_THREADS             = '2'
+    THIN_THREADS             = '4'
     LAND_THREADS             = '2'
-    PIPELINE_WORKERS         = '2'
-    DSTORAGE_STAGING_MB      = '64'
-    DSTORAGE_WORKERS         = '6'
+    # Anti-crash >4,000 shaders al entrar al mundo abierto en Vega 8 / 16 GB RAM:
+    # - LIBRARY_MAP=0 evita corrupcion/pico de file-mapping de host-pipelines.bin
+    # - PIPELINE_WORKERS=1 evita picos simultaneos de RAM/TDR en amdxc64.dll
+    # - EARLY_PIPELINES=0 evita cargar miles de PSOs de golpe al entrar al mundo
+    LIBRARY_MAP              = '0'
+    PIPELINE_WORKERS         = '1'
+    PIPELINE_SCREEN_WORKERS  = '1'
     PIPELINE_BOOK            = '1'
 }
 
@@ -229,8 +222,8 @@ $patch = @(
     '0x28d0d60=31c0c3:ffc9f7c1f7ffffff0f94c0c3',
     '0x1c9bea0=31c085c9b980000000c605c48b8b0601909090c4e279f7c9890582578b0683c007890d61578b0689055f578b06c3:31c085c9b980000000c605c48b8b06010f9fc0c4e279f7c9890582578b0683c007890d61578b0689055f578b06c3',
     '0x224360a=b8cdcc4c3d8905ebabf107c5f96ec090:c5fa1086d4000000c5fa1105e6abf107',
-    '0x2243651=c705f161600400006040909090909090:c5fa10860c010000c5fa1105eb616004',
-    '0x2243720=c70526d1d9060000c03f909090:c5fa108684010000e813bcca03',
+    '0x2243651=c705f161600400007041909090909090:c5fa10860c010000c5fa1105eb616004',
+    '0x2243720=c70526d1d90600004040909090:c5fa108684010000e813bcca03',
     '0x1df504d=c5f81105af913608:c5f81105ab913608',
     '0x22436ff=31c990909090:8b8e78010000',
     '0x2243715=31c990909090:8b8e78010000',
@@ -273,7 +266,7 @@ $safeGroups = @(
     'sptrace', 'sprays', 'spfilter', 'spinject',
     'probegather',
     'fog', 'fogvol', 'cloudbake',
-    'farshadow', 'rt',
+    'farshadow', 'shadow', 'ao', 'refl', 'dof', 'rt',
     'killfx', 'bloodcut', 'blooddecal', 'ptfxhit'
 )
 $lines = New-Object System.Collections.Generic.List[string]
@@ -296,6 +289,25 @@ $lines.Add("@sharpen=$Sharpen")
 Set-Content -LiteralPath $skipFile -Value $lines -Encoding ASCII
 
 $env:VICTORY_SKIP_FILE = $skipFile
+
+# Pasar tambien todos los hashes de safeGroups por VICTORY_SKIP_PIPELINES para que amdxc64.dll
+# NI SIQUIERA COMPILE esos shaders en RAM/VRAM (evita el crash al pasar de 4,000 shaders en 5700G)
+$fixedHashes = New-Object System.Collections.Generic.HashSet[string]
+foreach ($g in $safeGroups) {
+    $f = Join-Path $skipDir "skip_$g.txt"
+    if (Test-Path -LiteralPath $f) {
+        foreach ($l in (Get-Content -LiteralPath $f)) {
+            $t = $l.Trim()
+            if ($t -and -not $t.StartsWith('#') -and -not $t.StartsWith('%') -and -not $t.StartsWith('@')) {
+                $tok = ($t -split '\s+')[0]
+                if ($tok.Length -ge 8) { [void]$fixedHashes.Add($tok) }
+            }
+        }
+    }
+}
+if ($fixedHashes.Count -gt 0) {
+    $env:VICTORY_SKIP_PIPELINES = ($fixedHashes -join ',')
+}
 $env:RUST_LOG = 'victory_gpu::host=info,victory_gpu::resource=info,victory_gpu=warn'
 
 $logFile = Join-Path $runDir 'stderr.log'
