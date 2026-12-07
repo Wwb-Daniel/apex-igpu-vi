@@ -1,0 +1,6 @@
+dist/
+*.zip
+*.log
+*.tmp
+runtime/
+game_path.txt

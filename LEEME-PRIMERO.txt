@@ -1,0 +1,35 @@
+=====================================================================
+  APEX iGPU VI v1.0.0 — Edicion Graficos Integrados (Ryzen 7 5700G)
+  Motor estable: Old Wolf v0.2.9.1 Max FPS | 2 GB VRAM UMA | SIN FG
+=====================================================================
+
+IMPORTANTE:
+- NO incluye archivos del juego. Necesitas tu propia carpeta del juego
+  (donde esta game_scarlett_master.exe).
+- NO ejecutes como Administrador.
+- NO usa v0.3.2 (que crashea en algunas iGPU Vega 8); usa el motor
+  estable v0.2.9.1 Max FPS con protecciones anti-crash amdxc64.dll.
+
+---------------------------------------------------------------------
+PASOS PARA JUGAR (SUPER FACIL)
+---------------------------------------------------------------------
+1. Descomprime este ZIP en una carpeta normal (ej. C:\Juegos\Apex-iGPU-VI).
+2. Haz doble clic en:
+      Jugar-Apex-iGPU-VI.cmd
+   - La primera vez te abrira una ventana para elegir tu archivo
+     game_scarlett_master.exe (luego lo recuerda siempre).
+   - Opcional: si quieres precompilar shaders antes, abre una vez
+     "Preparar-Shaders-Primera-Vez.cmd".
+
+QUE LLEVA OPTIMIZADO PARA RYZEN 7 5700G / VEGA 8 (2 GB VRAM):
+- Limite real de VRAM a 1850 MB (corrige el bug que mostraba 8 GB falsos).
+- Frame Generation APAGADO (100% FPS reales, 0 MB extra en VRAM).
+- 640x360 interno -> 1280x720 con nitidez CAS 0.80 + Texturas 512 px.
+- Mesh Slot 16 MB (128 MB totales) + Pool 8 MB + Early Pipelines OFF (-220 MB).
+- 15 skips seguros RT/Probes/Fog + Sun Shadows OFF + Audio ON.
+- Hilos ajustados a 8 nucleos / 16 hilos (THIN=6, MAP=1, LAND=2).
+
+CONSEJO PARA APU (5700G / 5600G):
+- En BIOS, deja UMA Frame Buffer Size en 2 GB (o 4 GB si tienes 32 GB RAM).
+- Asegurate de tener RAM en Dual-Channel con XMP/DOCP activado.
+- Cierra Chrome y programas pesados mientras juegas.
