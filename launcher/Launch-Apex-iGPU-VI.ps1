@@ -91,6 +91,15 @@ if ((Test-Path -LiteralPath $writeSitesSrc -PathType Leaf) -and (-not (Test-Path
     Copy-Item -LiteralPath $writeSitesSrc -Destination $writeSitesFile -Force
 }
 
+# Instalar perfil guardado incluido (solo si el usuario aun no tiene saves propios, para saltar la prision)
+$bundledSaves = Join-Path $root 'saves\7952987A\saves'
+$targetSaves  = Join-Path $dataDir '7952987A\saves'
+if ((Test-Path -LiteralPath $bundledSaves) -and (-not (Test-Path -LiteralPath $targetSaves))) {
+    New-Item -ItemType Directory -Force -Path $targetSaves | Out-Null
+    Copy-Item -Path "$bundledSaves\*" -Destination $targetSaves -Recurse -Force
+    Write-Host "[OK] Perfil de partida incluido instalado en: $targetSaves" -ForegroundColor Green
+}
+
 # Limpia variables VICTORY_* heredadas
 Get-ChildItem Env:VICTORY_* -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item "Env:$($_.Name)" }
 
@@ -127,7 +136,25 @@ $settings = @{
     COPY_DEST_FIX            = '1'
     CARD_STEPS_SRV           = '1'
     MESH_BATCH_SYNC          = '1'
-    LATE_WAIT_LISTS          = '192'
+    LATE_WAIT_LISTS          = '512'
+    # 29 mejoras verificadas hoy en el binario v0.2.9.1 (0 perdida visual, 0 transparencia)
+    JOIN_BARRIERS            = '1'
+    RECOMP                   = '1'
+    EXACT_FENCE_WAIT         = '1'
+    FRAME_VIEW_CACHE         = '1'
+    TABLE_CONTENT_DEDUP      = '1'
+    GUARD_LATER              = '1'
+    LAND_COALESCE            = '1'
+    SYNC_FINE                = '1'
+    HEAP_PASS_LITE           = '1'
+    HEAP_PASS_ASIDE          = '1'
+    BIND_CACHE               = '1'
+    TEXBACK_PARALLEL         = '1'
+    FILL_AHEAD               = '1'
+    CLAMP_POOL               = '1'
+    ASK_NORESET              = '1'
+    ASK_SPREAD               = '1'
+    HELPER_PRIORITY          = '1'
     # Presupuesto estricto 2 GB VRAM UMA (evita deteccion falsa de 8 GB y OOM/crash en iGPU)
     RESIDENCY                = '1'
     RESIDENCY_LIMITED        = '1'
@@ -145,9 +172,13 @@ $settings = @{
     POOL_STAGING_BLOCKS      = '1'
     RIPE_BLOCKS              = '1'
     TEXTURE_KEEP             = '1'
+    POOL_FULLEST             = '1'
+    TEXTURE_COMPACT          = '1'
+    TEXTURE_IDLE_FLOOR_MS    = '10000'
     TEXTURE_OVERFLOW_L0      = '1'
     L0_MAX_MB                = '2048'
     STAGING_LIMITS           = '1'
+    STAGING_RAM_RESERVE_MB   = '1024'
     WINDOW_REUSE             = '1'
     SKIP_WC_LAND             = '1'
     BAKE_TEXTURES_MS         = '8000'
@@ -168,12 +199,19 @@ $settings = @{
     MESH_SLOT_MB             = '16'
     JOIN_PARTS               = '16'
     CARD_AWAKE               = '0'
-    # Optimizacion 8 nucleos / 16 hilos (Ryzen 7 5700G Zen 3)
+    # Optimizacion 8 nucleos / 16 hilos (Ryzen 7 5700G Zen 3) + DirectStorage
     MAP_THREADS              = '1'
     TITLE_HIGHEST            = '-1'
     THIN                     = '1'
     THIN_THREADS             = '6'
+    RECORD_THREADS           = '4'
+    UNDER_THREADS            = '2'
+    VIEW_THREADS             = '2'
+    WIDE_THREADS             = '2'
     LAND_THREADS             = '2'
+    PIPELINE_WORKERS         = '2'
+    DSTORAGE_STAGING_MB      = '64'
+    DSTORAGE_WORKERS         = '6'
     PIPELINE_BOOK            = '1'
 }
 
